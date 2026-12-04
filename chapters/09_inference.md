@@ -197,13 +197,18 @@ Step 2: "The cat" → 3 best continuations: ["sat"(0.4), "is"(0.2), "was"(0.15)]
 During generation, penalize tokens that have already appeared:
 
 ```
-For each candidate token:
-  penalty = 1.0 if token NOT in recent history
-  penalty = 0.5 if token appeared once recently
-  penalty = 0.2 if token appeared multiple times
+For each token that already appeared in the recent history:
+  if logit > 0:  logit = logit / penalty
+  else:          logit = logit * penalty
 
-logits = logits * penalty
+penalty > 1.0 (e.g., 1.2). penalty = 1.0 means no change.
 ```
+
+Positive and negative logits are handled differently on purpose. If we simply
+multiplied every logit by a number below 1, a negative logit such as -4.0
+would become -2.0, which makes the repeated token *more* likely. Dividing
+positive logits and multiplying negative ones always pushes the score down.
+This is how Hugging Face's `repetition_penalty` works.
 
 This prevents the model from looping: `"I like cats. I like cats. I like cats..."`
 
