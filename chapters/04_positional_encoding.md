@@ -107,16 +107,21 @@ The base frequency `theta = 10000` controls the "spread" of frequencies:
 
 ```
 Low theta (e.g., 100):
-  - All dimension pairs rotate similarly
-  - Model is more "position-agnostic" — better for long contexts
-  - But loses fine-grained position resolution
+  - Even the slowest dimension pairs rotate fairly quickly
+  - Their angles wrap around after relatively few positions,
+    so positions far apart can end up looking alike
+  - Fine for short sequences, worse for long contexts
 
-High theta (e.g., 100000):
-  - Very different rotation speeds across dimensions
-  - Better at distinguishing nearby positions
-  - But struggles with very long contexts
+High theta (e.g., 500000, used by Llama 3):
+  - The slowest dimension pairs rotate very slowly, so they can
+    still tell apart positions that are thousands of tokens apart
+  - Better for long contexts (this is why long-context models
+    raise theta)
+  - The fastest pair (i = 0) rotates at the same speed whatever
+    theta is, so nearby positions stay distinguishable
 
-10000 was found empirically to balance these tradeoffs.
+10000 is the value from the original RoPE paper and works well
+for contexts of a few thousand tokens.
 ```
 
 ### Extending Context Beyond Training Length
