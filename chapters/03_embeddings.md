@@ -187,7 +187,6 @@ class Embedding(nn.Module):
             Input:  [[464, 3797]]              # ["The", "cat"]
             Step 1: Look up row 464 → [768 floats] for "The"
                     Look up row 3797 → [768 floats] for "cat"
-            Step 2: Scale by sqrt(768) ≈ 27.7
             Output: [[[v0..v767], [v0..v767]]] # 2 vectors of 768 numbers
 
         WHY each dimension:

@@ -552,7 +552,7 @@ class MultiHeadAttention(nn.Module):
         #       The result is "context-aware" — each token now "knows"
         #       about the other relevant tokens in the sequence.
         #
-        #       [batch, heads, seq, head_dim] @ [batch, heads, seq, head_dim]
+        #       [batch, heads, seq, seq] @ [batch, heads, seq, head_dim]
         #       → [batch, heads, seq, head_dim]
         attn_output = attn_weights @ v
 

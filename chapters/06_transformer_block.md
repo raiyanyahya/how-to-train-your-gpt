@@ -206,7 +206,7 @@ class SwiGLU(nn.Module):
 
         # WHAT: Hidden dim is 4x input/output — the "expansion" bottleneck
         # WHY: Expand→process→contract is more expressive than same-size.
-        #      784 → 3072 → 784 lets the FFN learn ~4x more complex patterns.
+        #      768 → 3072 → 768 lets the FFN learn ~4x more complex patterns.
         hidden_dim = expansion_factor * d_model
 
         self.w1 = nn.Linear(d_model, hidden_dim, bias=False)   # Projects to values
