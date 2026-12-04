@@ -119,9 +119,9 @@ Full (maximum capacity):
   All linear layers including feed forward
 ```
 
-For our model with 12 layers the minimal configuration adds about 0.3
-million parameters on top of 152 million frozen parameters. The adapter
-is about 2 megabytes. A full fine-tuning checkpoint would be 600
+For our model with 12 layers the minimal configuration adds about 0.6
+million parameters (2 adapters x 24,576 x 12 layers = 589,824) on top of
+152 million frozen parameters. The adapter is about 2.4 megabytes in fp32. A full fine-tuning checkpoint would be 600
 megabytes for the same model.
 
 ## Merging adapters
