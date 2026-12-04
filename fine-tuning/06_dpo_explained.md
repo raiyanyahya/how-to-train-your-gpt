@@ -116,6 +116,22 @@ essential for good results.
 import torch
 import torch.nn.functional as F
 
+def sequence_logp(model, prompt_ids, response_ids):
+    """
+    Sum of the log-probabilities the model assigns to the response
+    tokens, given the prompt. Both inputs are 1D tensors of token IDs.
+    """
+    input_ids = torch.cat([prompt_ids, response_ids]).unsqueeze(0)
+    logits = model(input_ids)[0]                     # [1, seq, vocab]
+    # The logits at position t predict token t+1, so shift by one
+    log_probs = logits[:, :-1].log_softmax(-1)       # [1, seq-1, vocab]
+    targets = input_ids[:, 1:]                       # [1, seq-1]
+    # Pick the log-probability of the token that actually came next
+    token_logp = log_probs.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
+    # Keep only the positions that predict response tokens
+    return token_logp[:, prompt_ids.size(0) - 1:].sum()
+
+
 def dpo_loss(policy_model, reference_model, prompt_ids,
              chosen_ids, rejected_ids, beta=0.1):
     """
@@ -124,12 +140,12 @@ def dpo_loss(policy_model, reference_model, prompt_ids,
     reference_model is frozen and represents pre-DPO behavior.
     """
     with torch.no_grad():
-        ref_chosen_logp = reference_model(chosen_ids)[0].log_softmax(-1).sum()
-        ref_rejected_logp = reference_model(rejected_ids)[0].log_softmax(-1).sum()
+        ref_chosen_logp = sequence_logp(reference_model, prompt_ids, chosen_ids)
+        ref_rejected_logp = sequence_logp(reference_model, prompt_ids, rejected_ids)
     ref_log_ratio = ref_chosen_logp - ref_rejected_logp
 
-    policy_chosen_logp = policy_model(chosen_ids)[0].log_softmax(-1).sum()
-    policy_rejected_logp = policy_model(rejected_ids)[0].log_softmax(-1).sum()
+    policy_chosen_logp = sequence_logp(policy_model, prompt_ids, chosen_ids)
+    policy_rejected_logp = sequence_logp(policy_model, prompt_ids, rejected_ids)
     policy_log_ratio = policy_chosen_logp - policy_rejected_logp
 
     logits = policy_log_ratio - ref_log_ratio
@@ -160,6 +176,7 @@ for pair in preference_pairs:
     chosen_ids = tokenize(pair["chosen"])
     rejected_ids = tokenize(pair["rejected"])
 
+    optimizer.zero_grad()
     loss = dpo_loss(policy_model, reference_model, prompt_ids,
                     chosen_ids, rejected_ids, beta=0.1)
     loss.backward()

@@ -124,7 +124,7 @@ free for the patient's detailed description of symptoms.
 | Context window used | 200 to 2000 tokens for prompt | 0 tokens for instructions |
 | Vulnerability to injection | High | Low |
 | Iteration speed | Instant | Hours per experiment |
-| Model dependency | Must redo for each model | Adapter transfers between models |
+| Model dependency | Often needs re-tuning for a new model | Adapter must be retrained for each base model |
 
 ## The hybrid approach
 
